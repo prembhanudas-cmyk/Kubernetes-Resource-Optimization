@@ -1,0 +1,107 @@
+# 2026-11-30T00:08:47+05:30
+$ docker build -t kro-app:1.0.0 .
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.92kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.12-slim
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 348B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 334B 0.0s done
+#4 DONE 0.0s
+
+#5 [builder 1/4] FROM docker.io/library/python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b
+#5 resolve docker.io/library/python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b 0.0s done
+#5 DONE 0.0s
+
+#6 [builder 2/4] RUN python -m venv /opt/venv
+#6 CACHED
+
+#7 [runtime 2/6] RUN groupadd --system --gid 10001 app  && useradd --system --uid 10001 --gid app --no-create-home --shell /usr/sbin/nologin app
+#7 CACHED
+
+#8 [runtime 3/6] COPY --from=builder /opt/venv /opt/venv
+#8 CACHED
+
+#9 [runtime 4/6] WORKDIR /srv
+#9 CACHED
+
+#10 [runtime 5/6] COPY --chown=app:app app/ ./app/
+#10 CACHED
+
+#11 [builder 3/4] COPY requirements.txt .
+#11 CACHED
+
+#12 [builder 4/4] RUN pip install --no-cache-dir -r requirements.txt
+#12 CACHED
+
+#13 [runtime 6/6] COPY --chown=app:app wsgi.py gunicorn.conf.py ./
+#13 CACHED
+
+#14 exporting to image
+#14 exporting layers done
+#14 exporting manifest sha256:875b1f7dd64a5380adb1a0396eba0af5c93bb783e444e70528a85bd8f5adf7e8 done
+#14 exporting config sha256:6092f4d41ad3f31763909e7746fb163df1663f577ab4782654c9a38291645905
+#14 exporting config sha256:6092f4d41ad3f31763909e7746fb163df1663f577ab4782654c9a38291645905 done
+#14 exporting attestation manifest sha256:6be283d14e8281daf46168ed051010db5980bb9a02ab22628979e561c74ad44d done
+#14 exporting manifest list sha256:5a06a64ed21c6e0b8886d6a6df78204df978ee5c4462d25e7c1f1eca6f8ae895 done
+#14 naming to docker.io/library/kro-app:1.0.0 done
+#14 unpacking to docker.io/library/kro-app:1.0.0 done
+#14 DONE 0.1s
+# exit=0
+
+# 2026-11-30T00:08:47+05:30
+$ docker image ls kro-app
+IMAGE           ID             DISK USAGE   CONTENT SIZE   EXTRA
+kro-app:1.0.0   5a06a64ed21c        205MB         49.4MB        
+# exit=0
+
+# 2026-11-30T00:08:47+05:30
+$ docker run -d --name kro-app-test -p 18080:8080 -e APP_ENV=docker --read-only --tmpfs /tmp kro-app:1.0.0
+2266ac515bbfbaa4e3641f02dc0bec4202a16de606176af7e87383e9985ada0b
+# exit=0
+
+PASS home -> HTTP 200 {"endpoints":{"/":"service information","/health":"liveness check","/metrics":"Prometheus metrics","/ready":"readiness check","/work?type=cpu&iterations=N":"CPU-bound workload (SHA-256 hashing)","/wor
+PASS health -> HTTP 200 {"status":"ok"}
+PASS ready -> HTTP 200 {"pod":"2266ac515bbf","status":"ready"}
+PASS cpu work -> HTTP 200 {"duration_ms":47.026,"iterations":50000,"pod":"2266ac515bbf","result":"ba105ec710ac3c0b","type":"cpu"}
+PASS memory work -> HTTP 200 {"allocated_mb":20,"checksum":20,"duration_ms":69.19,"held_ms":50,"pod":"2266ac515bbf","type":"memory"}
+PASS sleep work -> HTTP 200 {"duration_ms":50.147,"pod":"2266ac515bbf","slept_ms":50,"type":"sleep"}
+PASS validation -> HTTP 400 {"error":"bad_request","message":"'iterations' must be between 1 and 2000000, got -1"}
+PASS metrics -> HTTP 200 # HELP http_requests_total Total HTTP requests handled.
+# TYPE http_requests_total counter
+http_requests_total{method="GET",endpoint="/",status="200"} 1
+http_requests_total{method="GET",endpoint="/hea
+uid=10001
+# 2026-11-30T00:08:49+05:30
+$ docker inspect --format health={{.State.Health.Status}} kro-app-test
+health=starting
+# exit=0
+
+# 2026-11-30T00:08:49+05:30
+$ docker logs --tail 15 kro-app-test
+[2026-11-29 18:38:48 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2026-11-29 18:38:48 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2026-11-29 18:38:48 +0000] [1] [INFO] Using worker: gthread
+[2026-11-29 18:38:48 +0000] [7] [INFO] Booting worker with pid: 7
+{"ts": "2026-11-29T18:38:48.968+00:00", "level": "INFO", "logger": "app", "msg": "application started", "app": "k8s-resource-optimizer-app", "version": "1.0.0", "pod": "2266ac515bbf"}
+{"ts": "2026-11-29T18:38:48.994+00:00", "level": "INFO", "logger": "app", "msg": "request", "method": "GET", "path": "/", "status": 200, "duration_ms": 0.213}
+{"ts": "2026-11-29T18:38:49.086+00:00", "level": "INFO", "logger": "app", "msg": "request", "method": "GET", "path": "/work", "status": 200, "duration_ms": 47.491}
+{"ts": "2026-11-29T18:38:49.168+00:00", "level": "INFO", "logger": "app", "msg": "request", "method": "GET", "path": "/work", "status": 200, "duration_ms": 69.44}
+{"ts": "2026-11-29T18:38:49.233+00:00", "level": "INFO", "logger": "app", "msg": "request", "method": "GET", "path": "/work", "status": 200, "duration_ms": 50.673}
+{"ts": "2026-11-29T18:38:49.273+00:00", "level": "INFO", "logger": "app", "msg": "request", "method": "GET", "path": "/work", "status": 400, "duration_ms": 0.495}
+# exit=0
+
+# 2026-11-30T00:08:49+05:30
+$ docker stats --no-stream kro-app-test
+CONTAINER ID   NAME           CPU %     MEM USAGE / LIMIT    MEM %     NET I/O           BLOCK I/O   PIDS
+2266ac515bbf   kro-app-test   0.06%     38.76MiB / 15.5GiB   0.24%     7.16kB / 14.2kB   0B / 0B     3
+# exit=0
+

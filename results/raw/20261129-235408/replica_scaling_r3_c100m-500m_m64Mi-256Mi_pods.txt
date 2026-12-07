@@ -1,0 +1,4 @@
+NAME                       READY   STATUS    RESTARTS   AGE     IP            NODE       NOMINATED NODE   READINESS GATES
+kro-app-594dcc88fd-5phnf   1/1     Running   0          25m     10.244.0.5    minikube   <none>           <none>
+kro-app-594dcc88fd-nl5f5   1/1     Running   0          3m11s   10.244.0.15   minikube   <none>           <none>
+kro-app-594dcc88fd-nz2pl   1/1     Running   0          93s     10.244.0.16   minikube   <none>           <none>

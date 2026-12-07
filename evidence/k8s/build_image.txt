@@ -1,0 +1,65 @@
+# 2026-11-29T23:32:37+05:30
+$ docker build -t kro-app:1.0.0 .
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.92kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.12-slim
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 348B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 334B 0.0s done
+#4 DONE 0.0s
+
+#5 [builder 1/4] FROM docker.io/library/python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b
+#5 resolve docker.io/library/python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b 0.0s done
+#5 DONE 0.0s
+
+#6 [builder 4/4] RUN pip install --no-cache-dir -r requirements.txt
+#6 CACHED
+
+#7 [runtime 5/6] COPY --chown=app:app app/ ./app/
+#7 CACHED
+
+#8 [runtime 2/6] RUN groupadd --system --gid 10001 app  && useradd --system --uid 10001 --gid app --no-create-home --shell /usr/sbin/nologin app
+#8 CACHED
+
+#9 [builder 2/4] RUN python -m venv /opt/venv
+#9 CACHED
+
+#10 [builder 3/4] COPY requirements.txt .
+#10 CACHED
+
+#11 [runtime 3/6] COPY --from=builder /opt/venv /opt/venv
+#11 CACHED
+
+#12 [runtime 4/6] WORKDIR /srv
+#12 CACHED
+
+#13 [runtime 6/6] COPY --chown=app:app wsgi.py gunicorn.conf.py ./
+#13 CACHED
+
+#14 exporting to image
+#14 exporting layers done
+#14 exporting manifest sha256:875b1f7dd64a5380adb1a0396eba0af5c93bb783e444e70528a85bd8f5adf7e8 done
+#14 exporting config sha256:6092f4d41ad3f31763909e7746fb163df1663f577ab4782654c9a38291645905 done
+#14 exporting attestation manifest sha256:c88a443d23c97b7b060c4a2356697f3f40e0b699589b53d6da1b3a328aaddb4e done
+#14 exporting manifest list sha256:102645d2d1da1f7269fda89b92ec108d85c353edcd78fd533f068c6855e80f06 done
+#14 naming to docker.io/library/kro-app:1.0.0 done
+#14 unpacking to docker.io/library/kro-app:1.0.0 done
+#14 DONE 0.1s
+# exit=0
+
+# 2026-11-29T23:32:38+05:30
+$ minikube image load --overwrite=true kro-app:1.0.0
+W1129 23:32:38.805469   10239 main.go:294] Unable to resolve the current Docker CLI context "default": context "default": context not found: open /home/prem/.docker/contexts/meta/37a8eec1ce19687d132fe29051dca629d164e2c4958ba141d5f4133a33f0688f/meta.json: no such file or directory
+W1129 23:32:38.805524   10239 main.go:295] Try running `docker context use default` to resolve the above error
+# exit=0
+
+docker.io/library/kro-app:1.0.0

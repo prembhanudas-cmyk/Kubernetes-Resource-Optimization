@@ -1,0 +1,5 @@
+# TC13 - Prometheus stores app and container metrics
+# expected: series exist for app and cAdvisor metrics
+# started: 2026-11-30T00:09:02+05:30
+app metric series from 1 pods; cAdvisor CPU series for 7 containers
+# status: PASS

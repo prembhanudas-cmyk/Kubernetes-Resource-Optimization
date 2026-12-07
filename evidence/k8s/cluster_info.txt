@@ -1,0 +1,13 @@
+# 2026-11-29T23:25:29+05:30
+$ kubectl get nodes -o wide
+NAME       STATUS   ROLES           AGE     VERSION   INTERNAL-IP    EXTERNAL-IP   OS-IMAGE                         KERNEL-VERSION              CONTAINER-RUNTIME
+minikube   Ready    control-plane   6m34s   v1.37.0   192.168.49.2   <none>        Debian GNU/Linux 12 (bookworm)   6.14.0-37-generic (amd64)   containerd://2.3.4
+# exit=0
+
+# 2026-11-29T23:25:29+05:30
+$ kubectl version
+Client Version: v1.37.2
+Kustomize Version: v5.8.1
+Server Version: v1.37.0
+# exit=0
+

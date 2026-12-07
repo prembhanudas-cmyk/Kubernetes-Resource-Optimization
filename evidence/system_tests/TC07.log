@@ -1,0 +1,9 @@
+# TC07 - Service endpoints
+# expected: one endpoint per ready pod
+# started: 2026-11-30T00:08:54+05:30
+Warning: v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice
+NAME      ENDPOINTS                           AGE
+kro-app   10.244.0.25:8080,10.244.0.26:8080   34m
+Warning: v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice
+service endpoints=2 replicas=2
+# status: PASS

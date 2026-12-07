@@ -1,0 +1,52 @@
+# Playbook 1 - make sure Minikube is running and Metrics Server is enabled.
+# Idempotent: if the cluster is already up nothing is changed.
+- name: Prepare local Kubernetes cluster
+  hosts: k8s_controller
+  gather_facts: false
+  tasks:
+    - name: Check minikube status
+      ansible.builtin.command: minikube status --format '{{ "{{" }}.Host{{ "}}" }}'
+      register: mk_status
+      changed_when: false
+      failed_when: false
+
+    - name: Start minikube (only when not running)
+      ansible.builtin.command: >
+        minikube start --driver={{ minikube_driver }}
+        --cpus={{ minikube_cpus }} --memory={{ minikube_memory_mb }}
+      when: "'Running' not in mk_status.stdout"
+      changed_when: true
+
+    - name: Check metrics-server addon
+      ansible.builtin.shell: |
+        set -o pipefail
+        minikube addons list | grep -E '^\| *metrics-server' | grep -q enabled
+      args:
+        executable: /bin/bash
+      register: ms_enabled
+      changed_when: false
+      failed_when: false
+
+    - name: Enable metrics-server addon
+      ansible.builtin.command: minikube addons enable metrics-server
+      when: ms_enabled.rc != 0
+      changed_when: true
+
+    - name: Wait for metrics-server rollout
+      ansible.builtin.command: kubectl -n kube-system rollout status deployment/metrics-server --timeout=180s
+      changed_when: false
+
+    - name: Node is Ready
+      ansible.builtin.command: kubectl get nodes -o jsonpath='{.items[0].status.conditions[?(@.type=="Ready")].status}'
+      register: node_ready
+      changed_when: false
+      failed_when: node_ready.stdout != "True"
+
+    - name: Get minikube IP
+      ansible.builtin.command: minikube ip
+      register: mk_ip
+      changed_when: false
+
+    - name: Cluster summary
+      ansible.builtin.debug:
+        msg: "Minikube node Ready at {{ mk_ip.stdout }}"

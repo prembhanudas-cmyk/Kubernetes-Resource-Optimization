@@ -1,0 +1,1 @@
+{"prom_cpu_avg_m_per_pod": 321.24, "prom_cpu_max_m_per_pod": 500.0, "prom_mem_avg_mi_per_pod": 38.98, "prom_mem_max_mi_per_pod": 39.35, "prom_throttled_pct": 82.12, "prom_server_p95_ms": 589.63}

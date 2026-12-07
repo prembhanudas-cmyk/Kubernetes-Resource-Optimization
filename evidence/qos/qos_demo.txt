@@ -1,0 +1,107 @@
+# 2026-11-29T23:51:52+05:30
+$ kubectl apply -f k8s/qos/qos-demo.yaml
+namespace/qos-demo created
+deployment.apps/qos-guaranteed created
+deployment.apps/qos-burstable created
+deployment.apps/qos-besteffort created
+deployment.apps/qos-memlimit created
+# exit=0
+
+# 2026-11-29T23:52:04+05:30
+$ kubectl -n qos-demo get pods -o custom-columns=POD:.metadata.name,QOS:.status.qosClass,CPU_REQ:.spec.containers[0].resources.requests.cpu,CPU_LIM:.spec.containers[0].resources.limits.cpu,MEM_REQ:.spec.containers[0].resources.requests.memory,MEM_LIM:.spec.containers[0].resources.limits.memory
+POD                               QOS          CPU_REQ   CPU_LIM   MEM_REQ   MEM_LIM
+qos-besteffort-587b4d5b77-nw9m7   BestEffort   <none>    <none>    <none>    <none>
+qos-burstable-756ff6ff84-h7g6n    Burstable    100m      500m      64Mi      256Mi
+qos-guaranteed-5f87f94f47-s2l57   Guaranteed   250m      250m      128Mi     128Mi
+qos-memlimit-7949fc66d6-dtjw8     Burstable    100m      250m      96Mi      96Mi
+# exit=0
+
+# 2026-11-29T23:52:34+05:30
+$ kubectl -n qos-demo top pods
+NAME                              CPU(cores)   MEMORY(bytes)   
+qos-besteffort-587b4d5b77-nw9m7   57m          38Mi            
+qos-burstable-756ff6ff84-h7g6n    83m          38Mi            
+qos-guaranteed-5f87f94f47-s2l57   137m         38Mi            
+qos-memlimit-7949fc66d6-dtjw8     120m         38Mi            
+# exit=0
+
+qos-besteffort-587b4d5b77-nw9m7   57m    38Mi   
+qos-burstable-756ff6ff84-h7g6n    83m    38Mi   
+qos-guaranteed-5f87f94f47-s2l57   137m   38Mi   
+qos-memlimit-7949fc66d6-dtjw8     120m   38Mi   
+qos-besteffort-587b4d5b77-nw9m7   57m    38Mi   
+qos-burstable-756ff6ff84-h7g6n    83m    38Mi   
+qos-guaranteed-5f87f94f47-s2l57   137m   38Mi   
+qos-memlimit-7949fc66d6-dtjw8     120m   38Mi   
+qos-besteffort-587b4d5b77-nw9m7   602m   59Mi   
+qos-burstable-756ff6ff84-h7g6n    311m   61Mi   
+qos-guaranteed-5f87f94f47-s2l57   134m   61Mi   
+qos-memlimit-7949fc66d6-dtjw8     1m     38Mi   
+command terminated with exit code 137
+restartCount before=0 after=1 lastTerminationReason=OOMKilled
+# 2026-11-29T23:53:56+05:30
+$ kubectl -n qos-demo describe pod -l app=qos-memlimit
+Name:             qos-memlimit-7949fc66d6-dtjw8
+Namespace:        qos-demo
+Priority:         0
+Service Account:  default
+Node:             minikube/192.168.49.2
+Start Time:       Sun, 29 Nov 2026 23:51:52 +0530
+Labels:           app=qos-memlimit
+                  pod-template-hash=7949fc66d6
+                  qos-demo=true
+Annotations:      <none>
+Status:           Running
+IP:               10.244.0.14
+IPs:
+  IP:           10.244.0.14
+Controlled By:  ReplicaSet/qos-memlimit-7949fc66d6
+Containers:
+  app:
+    Container ID:   containerd://878aebfe7e3c72fd7658b912f2e70fe0d0c25123c6fbb78b1d355f544aa94812
+    Image:          kro-app:1.0.0
+    Image ID:       sha256:6092f4d41ad3f31763909e7746fb163df1663f577ab4782654c9a38291645905
+    Port:           8080/TCP (http)
+    Host Port:      0/TCP (http)
+    State:          Running
+      Started:      Sun, 29 Nov 2026 23:53:47 +0530
+    Last State:     Terminated
+      Reason:       OOMKilled
+      Exit Code:    137
+      Started:      Sun, 29 Nov 2026 23:51:53 +0530
+      Finished:     Sun, 29 Nov 2026 23:53:46 +0530
+    Ready:          False
+    Restart Count:  1
+    Limits:
+      cpu:     250m
+      memory:  96Mi
+    Requests:
+      cpu:      100m
+      memory:   96Mi
+    Readiness:  http-get http://:http/ready delay=0s timeout=1s period=5s successThreshold=1 failureThreshold=3
+    Environment:
+      MAX_MEMORY_MB:  256
+    Mounts:           <none>
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:                      <none>
+QoS Class:                    Burstable
+Node-Selectors:               <none>
+Tolerations:                  node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                              node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age                From               Message
+  ----     ------     ----               ----               -------
+  Normal   Scheduled  2m4s               default-scheduler  Successfully assigned qos-demo/qos-memlimit-7949fc66d6-dtjw8 to minikube
+  Warning  Unhealthy  117s               kubelet            spec.containers{app}: Readiness probe failed: Get "http://10.244.0.14:8080/ready": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+  Normal   Pulled     9s (x2 over 2m3s)  kubelet            spec.containers{app}: Container image "kro-app:1.0.0" already present on machine and can be accessed by the pod
+  Normal   Created    9s (x2 over 2m3s)  kubelet            spec.containers{app}: Container created
+  Normal   Started    9s (x2 over 2m3s)  kubelet            spec.containers{app}: Container started
+  Warning  Unhealthy  3s (x5 over 2m3s)  kubelet            spec.containers{app}: Readiness probe failed: Get "http://10.244.0.14:8080/ready": dial tcp 10.244.0.14:8080: connect: connection refused
+# exit=0
+

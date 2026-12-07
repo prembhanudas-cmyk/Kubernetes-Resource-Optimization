@@ -1,0 +1,48 @@
+This is ApacheBench, Version 2.3 <$Revision: 1903618 $>
+Copyright 1996 Adam Twiss, Zeus Technology Ltd, http://www.zeustech.net/
+Licensed to The Apache Software Foundation, http://www.apache.org/
+
+SYNTHETIC PARSER TEST INPUT - laid out like real `ab` output so the parser can be unit-tested.
+The numbers below are invented for the test and are NOT project measurements.
+
+Benchmarking 192.168.49.2 (be patient)
+Finished 1234 requests
+
+
+Server Software:        gunicorn
+Server Hostname:        192.168.49.2
+Server Port:            30080
+
+Document Path:          /work?type=cpu&iterations=20000
+Document Length:        112 bytes
+
+Concurrency Level:      20
+Time taken for tests:   60.012 seconds
+Complete requests:      1234
+Failed requests:        3
+   (Connect: 0, Receive: 0, Length: 3, Exceptions: 0)
+Non-2xx responses:      2
+Total transferred:      456789 bytes
+HTML transferred:       138208 bytes
+Requests per second:    20.56 [#/sec] (mean)
+Time per request:       972.640 [ms] (mean)
+Time per request:       48.632 [ms] (mean, across all concurrent requests)
+Transfer rate:          7.43 [Kbytes/sec] received
+
+Connection Times (ms)
+              min  mean[+/-sd] median   max
+Connect:        0    0   0.1      0       2
+Processing:    45  970 210.3    950    2100
+Waiting:       45  969 210.2    949    2099
+Total:         46  971 210.3    951    2101
+
+Percentage of the requests served within a certain time (ms)
+  50%    951
+  66%   1010
+  75%   1060
+  80%   1090
+  90%   1200
+  95%   1350
+  98%   1600
+  99%   1800
+ 100%   2101 (longest request)

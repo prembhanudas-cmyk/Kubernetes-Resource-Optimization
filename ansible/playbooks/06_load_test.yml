@@ -1,0 +1,24 @@
+# Playbook 6 - run the documented load-test matrix (repeatable operation).
+# Not idempotent by nature: every run adds new measured rows to results/.
+- name: Run performance experiments
+  hosts: k8s_controller
+  gather_facts: false
+  tasks:
+    - name: Run run_experiments.sh (takes several minutes)
+      ansible.builtin.command: "{{ project_root }}/load-testing/run_experiments.sh"
+      args:
+        chdir: "{{ project_root }}"
+      environment:
+        DURATION: "{{ loadtest_duration }}"
+        CONCURRENCY: "{{ loadtest_concurrency }}"
+        REPLICAS_LIST: "{{ loadtest_replicas_list }}"
+        WORK_PATH: "{{ loadtest_work_path }}"
+        SKIP_PROFILES: "{{ '1' if loadtest_skip_profiles | bool else '0' }}"
+      register: lt
+      changed_when: true
+      async: 3600
+      poll: 15
+
+    - name: Last lines of the load-test log
+      ansible.builtin.debug:
+        msg: "{{ lt.stdout_lines[-15:] }}"

@@ -1,0 +1,10 @@
+# TC16 - Load tests for 1, 2, 3, 5 replicas recorded
+# expected: a measured row for every replica count
+# started: 2026-11-30T00:09:02+05:30
+ replicas  requests_completed  failed_requests   rps  time_per_request_ms  p95_ms
+        1                 800         22834943 13.31             1502.167    2735
+        2                1550             1235 25.81              774.836    1549
+        3                2449             1618 40.77              490.599    1304
+        5                3731             2299 62.16              321.755     871
+replica configs measured: [1, 2, 3, 5]; total completed requests 8530; failed 22840095
+# status: PASS

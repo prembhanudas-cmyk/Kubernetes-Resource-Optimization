@@ -1,0 +1,38 @@
+# 2026-11-29T23:18:17+05:30
+$ minikube start --driver=docker --cpus=4 --memory=6144
+W1129 23:18:17.103478    4441 main.go:294] Unable to resolve the current Docker CLI context "default": context "default": context not found: open /home/prem/.docker/contexts/meta/37a8eec1ce19687d132fe29051dca629d164e2c4958ba141d5f4133a33f0688f/meta.json: no such file or directory
+W1129 23:18:17.103535    4441 main.go:295] Try running `docker context use default` to resolve the above error
+* minikube v1.39.0 on Ubuntu 24.04
+* Using the docker driver based on user configuration
+* Using Docker driver with root privileges
+* Starting "minikube" primary control-plane node in "minikube" cluster
+* Pulling base image v0.0.51 ...
+! minikube was unable to download gcr.io/k8s-minikube/kicbase:v0.0.51, but successfully downloaded docker.io/kicbase/stable:v0.0.51 as a fallback image
+* Preparing Kubernetes v1.37.0 on containerd 2.3.4 ...
+* Configuring CNI (Container Networking Interface) ...
+* Verifying Kubernetes components...
+  - Using image gcr.io/k8s-minikube/storage-provisioner:v5
+* Enabled addons: storage-provisioner, default-storageclass
+* Done! kubectl is now configured to use "minikube" cluster and "default" namespace by default
+# exit=0
+
+# 2026-11-29T23:19:01+05:30
+$ minikube addons enable metrics-server
+W1129 23:19:01.556302    7637 main.go:294] Unable to resolve the current Docker CLI context "default": context "default": context not found: open /home/prem/.docker/contexts/meta/37a8eec1ce19687d132fe29051dca629d164e2c4958ba141d5f4133a33f0688f/meta.json: no such file or directory
+W1129 23:19:01.556365    7637 main.go:295] Try running `docker context use default` to resolve the above error
+* metrics-server is an addon maintained by Kubernetes. For any concerns contact minikube on GitHub.
+You can view the list of minikube maintainers at: https://github.com/kubernetes/minikube/blob/master/OWNERS
+  - Using image registry.k8s.io/metrics-server/metrics-server:v0.9.0
+* The 'metrics-server' addon is enabled
+# exit=0
+
+# 2026-11-29T23:24:39+05:30
+$ minikube addons enable metrics-server
+W1129 23:24:39.313648    8772 main.go:294] Unable to resolve the current Docker CLI context "default": context "default": context not found: open /home/prem/.docker/contexts/meta/37a8eec1ce19687d132fe29051dca629d164e2c4958ba141d5f4133a33f0688f/meta.json: no such file or directory
+W1129 23:24:39.313686    8772 main.go:295] Try running `docker context use default` to resolve the above error
+* metrics-server is an addon maintained by Kubernetes. For any concerns contact minikube on GitHub.
+You can view the list of minikube maintainers at: https://github.com/kubernetes/minikube/blob/master/OWNERS
+  - Using image registry.k8s.io/metrics-server/metrics-server:v0.9.0
+* The 'metrics-server' addon is enabled
+# exit=0
+

@@ -1,0 +1,25 @@
+# Only app/, wsgi.py, gunicorn.conf.py and requirements.txt are needed in the image.
+.git
+.gitignore
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.venv
+venv
+tests/
+k8s/
+monitoring/
+ansible/
+load-testing/
+optimizer/
+scripts/
+docs/
+results/
+evidence/
+reports/
+*.md
+*.docx
+*.pdf
+Makefile
+requirements-tools.txt
+.env

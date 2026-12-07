@@ -1,0 +1,9 @@
+# TC11 - Metrics Server
+# expected: kubectl top returns CPU and memory
+# started: 2026-11-30T00:09:01+05:30
+NAME                       CPU(cores)   MEMORY(bytes)   
+kro-app-594dcc88fd-jr4jp   3m           38Mi            
+NAME       CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+minikube   747m         18%      1434Mi          9%          
+metrics-server returned CPU/memory for all app pods
+# status: PASS

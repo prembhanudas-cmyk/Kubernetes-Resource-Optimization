@@ -1,0 +1,7 @@
+# TC05 - Deployment rollout
+# expected: ready replicas == desired replicas
+# started: 2026-11-30T00:08:54+05:30
+NAME      READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES          SELECTOR
+kro-app   2/2     2            2           34m   app          kro-app:1.0.0   app=kro-app
+desired=2 ready=2
+# status: PASS

@@ -1,0 +1,66 @@
+# Playbook 5 - verify the running system end to end (read-only).
+- name: Verify deployment
+  hosts: k8s_controller
+  gather_facts: false
+  tasks:
+    - name: Get minikube IP
+      ansible.builtin.command: minikube ip
+      register: ip
+      changed_when: false
+
+    - name: Desired vs ready replicas
+      ansible.builtin.command: >
+        kubectl -n {{ app_namespace }} get deploy kro-app
+        -o jsonpath={.spec.replicas},{.status.readyReplicas}
+      register: reps
+      changed_when: false
+      failed_when: (reps.stdout.split(',')[0]) != (reps.stdout.split(',')[1])
+
+    - name: Pods with QoS class and restarts
+      ansible.builtin.command: >
+        kubectl -n {{ app_namespace }} get pods -l app=kro-app
+        -o custom-columns=POD:.metadata.name,STATUS:.status.phase,QOS:.status.qosClass,RESTARTS:.status.containerStatuses[0].restartCount
+      register: pods
+      changed_when: false
+
+    - name: Application endpoints respond
+      ansible.builtin.uri:
+        url: "http://{{ ip.stdout }}:30080{{ item.path }}"
+        status_code: "{{ item.code }}"
+        return_content: false
+      loop:
+        - {path: /, code: 200}
+        - {path: /health, code: 200}
+        - {path: /ready, code: 200}
+        - {path: "/work?type=cpu&iterations=1000", code: 200}
+        - {path: "/work?type=cpu&iterations=0", code: 400}
+        - {path: /metrics, code: 200}
+
+    - name: Metrics Server returns pod metrics
+      ansible.builtin.command: kubectl -n {{ app_namespace }} top pods
+      register: top
+      changed_when: false
+      retries: 6
+      delay: 10
+      until: top.rc == 0
+
+    - name: Prometheus scrape targets are healthy
+      ansible.builtin.command: python3 {{ project_root }}/scripts/prom_targets.py http://{{ ip.stdout }}:30090
+      register: targets
+      changed_when: false
+      retries: 6
+      delay: 10
+      until: targets.rc == 0
+
+    - name: Grafana is healthy and the dashboard is provisioned
+      ansible.builtin.uri:
+        url: "http://{{ ip.stdout }}:30300/api/health"
+        status_code: 200
+
+    - name: Summary
+      ansible.builtin.debug:
+        msg:
+          - "Replicas desired,ready: {{ reps.stdout }}"
+          - "{{ pods.stdout_lines }}"
+          - "{{ top.stdout_lines }}"
+          - "App http://{{ ip.stdout }}:30080 | Prometheus http://{{ ip.stdout }}:30090 | Grafana http://{{ ip.stdout }}:30300"

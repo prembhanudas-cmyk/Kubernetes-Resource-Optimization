@@ -1,0 +1,117 @@
+# Three copies of the same app that differ ONLY in their resources block.
+# Kubernetes assigns the QoS class automatically from these values:
+#   Guaranteed : every container has requests == limits for BOTH cpu and memory
+#   Burstable  : at least one request or limit is set, but not Guaranteed
+#   BestEffort : no requests and no limits at all
+# Under node memory pressure the kubelet evicts BestEffort first, then
+# Burstable pods using more than their request, and Guaranteed last.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: qos-demo
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: qos-guaranteed
+  namespace: qos-demo
+  labels: {app: qos-guaranteed, qos-demo: "true"}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: qos-guaranteed}}
+  template:
+    metadata:
+      labels: {app: qos-guaranteed, qos-demo: "true"}
+      annotations: {prometheus.io/scrape: "true", prometheus.io/port: "8080"}
+    spec:
+      automountServiceAccountToken: false
+      securityContext: {runAsNonRoot: true, runAsUser: 10001}
+      containers:
+        - name: app
+          image: kro-app:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports: [{name: http, containerPort: 8080}]
+          resources:
+            requests: {cpu: "250m", memory: "128Mi"}
+            limits:   {cpu: "250m", memory: "128Mi"}
+          readinessProbe: {httpGet: {path: /ready, port: http}, periodSeconds: 5}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: qos-burstable
+  namespace: qos-demo
+  labels: {app: qos-burstable, qos-demo: "true"}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: qos-burstable}}
+  template:
+    metadata:
+      labels: {app: qos-burstable, qos-demo: "true"}
+      annotations: {prometheus.io/scrape: "true", prometheus.io/port: "8080"}
+    spec:
+      automountServiceAccountToken: false
+      securityContext: {runAsNonRoot: true, runAsUser: 10001}
+      containers:
+        - name: app
+          image: kro-app:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports: [{name: http, containerPort: 8080}]
+          resources:
+            requests: {cpu: "100m", memory: "64Mi"}
+            limits:   {cpu: "500m", memory: "256Mi"}
+          readinessProbe: {httpGet: {path: /ready, port: http}, periodSeconds: 5}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: qos-besteffort
+  namespace: qos-demo
+  labels: {app: qos-besteffort, qos-demo: "true"}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: qos-besteffort}}
+  template:
+    metadata:
+      labels: {app: qos-besteffort, qos-demo: "true"}
+      annotations: {prometheus.io/scrape: "true", prometheus.io/port: "8080"}
+    spec:
+      automountServiceAccountToken: false
+      securityContext: {runAsNonRoot: true, runAsUser: 10001}
+      containers:
+        - name: app
+          image: kro-app:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports: [{name: http, containerPort: 8080}]
+          # no resources block -> BestEffort
+          readinessProbe: {httpGet: {path: /ready, port: http}, periodSeconds: 5}
+---
+# Memory-limit demonstration: a deliberately small limit (96Mi). The QoS
+# script asks this pod to allocate more than that and records what happens
+# (expected: the container is OOMKilled and restarted by the kubelet).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: qos-memlimit
+  namespace: qos-demo
+  labels: {app: qos-memlimit, qos-demo: "true"}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: qos-memlimit}}
+  template:
+    metadata:
+      labels: {app: qos-memlimit, qos-demo: "true"}
+    spec:
+      automountServiceAccountToken: false
+      securityContext: {runAsNonRoot: true, runAsUser: 10001}
+      containers:
+        - name: app
+          image: kro-app:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports: [{name: http, containerPort: 8080}]
+          env:
+            - {name: MAX_MEMORY_MB, value: "256"}
+          resources:
+            requests: {cpu: "100m", memory: "96Mi"}
+            limits:   {cpu: "250m", memory: "96Mi"}
+          readinessProbe: {httpGet: {path: /ready, port: http}, periodSeconds: 5}

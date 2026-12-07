@@ -1,0 +1,360 @@
+{
+  "generated_at": "2026-12-07T04:17:03+00:00",
+  "source": "/home/prem/DEVOPS_PBL/results/experiments.csv",
+  "thresholds": {
+    "latency_slo_p95_ms": 500.0,
+    "cpu_limit_saturation": 0.9,
+    "throttle_pct_high": 25.0,
+    "cpu_request_under": 1.5,
+    "cpu_request_over": 0.3,
+    "mem_limit_risk": 0.85,
+    "mem_limit_excess": 0.3,
+    "mem_request_over": 0.4,
+    "replica_target_fraction": 0.9,
+    "marginal_gain_min_pct": 10.0,
+    "node_cpu_saturation": 0.8,
+    "cpu_headroom": 1.2,
+    "mem_headroom_request": 1.2,
+    "mem_headroom_limit": 1.5
+  },
+  "configurations_analysed": 7,
+  "recommendations": [
+    {
+      "id": "CPU-01",
+      "category": "cpu",
+      "severity": "high",
+      "basis": "MEASURED",
+      "title": "CPU limit is the binding constraint under load",
+      "detail": "In 7 configuration(s) (replica_scaling_r1_c100m-500m_m64Mi-256Mi, replica_scaling_r2_c100m-500m_m64Mi-256Mi, replica_scaling_r3_c100m-500m_m64Mi-256Mi, replica_scaling_r5_c100m-500m_m64Mi-256Mi, resource_profile_r2_c100m-250m_m64Mi-256Mi, resource_profile_r2_c250m-500m_m64Mi-256Mi, resource_profile_r2_c500m-1000m_m128Mi-256Mi) peak per-pod CPU reached 100.1% of the CPU limit and up to 82.5% of CFS periods were throttled. When a container hits its CPU limit the kernel throttles it, which shows up as higher response time.",
+      "action": "Raise the CPU limit or add replicas; compare the resource_profile runs to see which helps more.",
+      "evidence": {
+        "configs": [
+          "replica_scaling_r1_c100m-500m_m64Mi-256Mi",
+          "replica_scaling_r2_c100m-500m_m64Mi-256Mi",
+          "replica_scaling_r3_c100m-500m_m64Mi-256Mi",
+          "replica_scaling_r5_c100m-500m_m64Mi-256Mi",
+          "resource_profile_r2_c100m-250m_m64Mi-256Mi",
+          "resource_profile_r2_c250m-500m_m64Mi-256Mi",
+          "resource_profile_r2_c500m-1000m_m128Mi-256Mi"
+        ],
+        "max_peak_pct_of_limit": 100.1
+      }
+    },
+    {
+      "id": "CPU-02-100-250",
+      "category": "cpu",
+      "severity": "high",
+      "basis": "MEASURED",
+      "title": "CPU request of 100m is too low",
+      "detail": "Under load each pod used on average 159.1m CPU (159.1% of its 100m request, run resource_profile_r2_c100m-250m_m64Mi-256Mi). The scheduler only reserves the request, so it can place too many such pods on one node and they then compete for CPU.",
+      "action": "Increase requests.cpu to about 200m (measured average x 1.2).",
+      "evidence": {
+        "cpu_request_m": 100.0,
+        "cpu_limit_m": 250.0,
+        "measured_avg_m": 159.1,
+        "pct_of_request": 159.1,
+        "config": "resource_profile_r2_c100m-250m_m64Mi-256Mi",
+        "suggested_request_m": 200.0
+      }
+    },
+    {
+      "id": "CPU-02-100-500",
+      "category": "cpu",
+      "severity": "high",
+      "basis": "MEASURED",
+      "title": "CPU request of 100m is too low",
+      "detail": "Under load each pod used on average 364.0m CPU (364.0% of its 100m request, run replica_scaling_r1_c100m-500m_m64Mi-256Mi). The scheduler only reserves the request, so it can place too many such pods on one node and they then compete for CPU.",
+      "action": "Increase requests.cpu to about 450m (measured average x 1.2).",
+      "evidence": {
+        "cpu_request_m": 100.0,
+        "cpu_limit_m": 500.0,
+        "measured_avg_m": 364.0,
+        "pct_of_request": 364.0,
+        "config": "replica_scaling_r1_c100m-500m_m64Mi-256Mi",
+        "suggested_request_m": 450.0
+      }
+    },
+    {
+      "id": "REL-01-replica_scaling_r1_c100m-500m_m64Mi-256Mi",
+      "category": "reliability",
+      "severity": "high",
+      "basis": "MEASURED",
+      "title": "Failed requests in replica_scaling_r1_c100m-500m_m64Mi-256Mi",
+      "detail": "0.12% of requests failed or returned non-2xx.",
+      "action": "Check pod logs and events (kubectl -n kro get events) for this run's time window.",
+      "evidence": {
+        "error_pct": 0.12
+      }
+    },
+    {
+      "id": "LAT-01-replica_scaling_r1_c100m-500m_m64Mi-256Mi",
+      "category": "latency",
+      "severity": "medium",
+      "basis": "MEASURED",
+      "title": "p95 response time above 500 ms (replica_scaling_r1_c100m-500m_m64Mi-256Mi)",
+      "detail": "p95 was 2735.0 ms (mean 1502.2 ms) with 1 replica(s) at 500m CPU limit; per-pod CPU peaked at 100.1% of limit.",
+      "action": "Investigate: if CPU is at the limit, add replicas or raise the limit; otherwise look at request queuing (gunicorn threads) and the load generator.",
+      "evidence": {
+        "p95_ms": 2735.0,
+        "config": "replica_scaling_r1_c100m-500m_m64Mi-256Mi"
+      }
+    },
+    {
+      "id": "LAT-01-replica_scaling_r2_c100m-500m_m64Mi-256Mi",
+      "category": "latency",
+      "severity": "medium",
+      "basis": "MEASURED",
+      "title": "p95 response time above 500 ms (replica_scaling_r2_c100m-500m_m64Mi-256Mi)",
+      "detail": "p95 was 1549.0 ms (mean 774.8 ms) with 2 replica(s) at 500m CPU limit; per-pod CPU peaked at 100.0% of limit.",
+      "action": "Investigate: if CPU is at the limit, add replicas or raise the limit; otherwise look at request queuing (gunicorn threads) and the load generator.",
+      "evidence": {
+        "p95_ms": 1549.0,
+        "config": "replica_scaling_r2_c100m-500m_m64Mi-256Mi"
+      }
+    },
+    {
+      "id": "LAT-01-replica_scaling_r3_c100m-500m_m64Mi-256Mi",
+      "category": "latency",
+      "severity": "medium",
+      "basis": "MEASURED",
+      "title": "p95 response time above 500 ms (replica_scaling_r3_c100m-500m_m64Mi-256Mi)",
+      "detail": "p95 was 1304.0 ms (mean 490.6 ms) with 3 replica(s) at 500m CPU limit; per-pod CPU peaked at 98.5% of limit.",
+      "action": "Investigate: if CPU is at the limit, add replicas or raise the limit; otherwise look at request queuing (gunicorn threads) and the load generator.",
+      "evidence": {
+        "p95_ms": 1304.0,
+        "config": "replica_scaling_r3_c100m-500m_m64Mi-256Mi"
+      }
+    },
+    {
+      "id": "LAT-01-replica_scaling_r5_c100m-500m_m64Mi-256Mi",
+      "category": "latency",
+      "severity": "medium",
+      "basis": "MEASURED",
+      "title": "p95 response time above 500 ms (replica_scaling_r5_c100m-500m_m64Mi-256Mi)",
+      "detail": "p95 was 871.0 ms (mean 321.8 ms) with 5 replica(s) at 500m CPU limit; per-pod CPU peaked at 93.8% of limit.",
+      "action": "Investigate: if CPU is at the limit, add replicas or raise the limit; otherwise look at request queuing (gunicorn threads) and the load generator.",
+      "evidence": {
+        "p95_ms": 871.0,
+        "config": "replica_scaling_r5_c100m-500m_m64Mi-256Mi"
+      }
+    },
+    {
+      "id": "LAT-01-resource_profile_r2_c100m-250m_m64Mi-256Mi",
+      "category": "latency",
+      "severity": "medium",
+      "basis": "MEASURED",
+      "title": "p95 response time above 500 ms (resource_profile_r2_c100m-250m_m64Mi-256Mi)",
+      "detail": "p95 was 9312.0 ms (mean 5155.1 ms) with 2 replica(s) at 250m CPU limit; per-pod CPU peaked at 100.0% of limit.",
+      "action": "Investigate: if CPU is at the limit, add replicas or raise the limit; otherwise look at request queuing (gunicorn threads) and the load generator.",
+      "evidence": {
+        "p95_ms": 9312.0,
+        "config": "resource_profile_r2_c100m-250m_m64Mi-256Mi"
+      }
+    },
+    {
+      "id": "LAT-01-resource_profile_r2_c250m-500m_m64Mi-256Mi",
+      "category": "latency",
+      "severity": "medium",
+      "basis": "MEASURED",
+      "title": "p95 response time above 500 ms (resource_profile_r2_c250m-500m_m64Mi-256Mi)",
+      "detail": "p95 was 2082.0 ms (mean 931.5 ms) with 2 replica(s) at 500m CPU limit; per-pod CPU peaked at 100.1% of limit.",
+      "action": "Investigate: if CPU is at the limit, add replicas or raise the limit; otherwise look at request queuing (gunicorn threads) and the load generator.",
+      "evidence": {
+        "p95_ms": 2082.0,
+        "config": "resource_profile_r2_c250m-500m_m64Mi-256Mi"
+      }
+    },
+    {
+      "id": "LAT-01-resource_profile_r2_c500m-1000m_m128Mi-256Mi",
+      "category": "latency",
+      "severity": "medium",
+      "basis": "MEASURED",
+      "title": "p95 response time above 500 ms (resource_profile_r2_c500m-1000m_m128Mi-256Mi)",
+      "detail": "p95 was 557.0 ms (mean 299.1 ms) with 2 replica(s) at 1000m CPU limit; per-pod CPU peaked at 99.2% of limit.",
+      "action": "Investigate: if CPU is at the limit, add replicas or raise the limit; otherwise look at request queuing (gunicorn threads) and the load generator.",
+      "evidence": {
+        "p95_ms": 557.0,
+        "config": "resource_profile_r2_c500m-1000m_m128Mi-256Mi"
+      }
+    },
+    {
+      "id": "PRF-01",
+      "category": "cpu",
+      "severity": "medium",
+      "basis": "MEASURED",
+      "title": "Effect of CPU limit on throughput",
+      "detail": "With 2 replicas, raising the CPU limit from 250m to 1000m (4.0x) changed throughput by 1623.2% (3.9 -> 66.9 req/s) and mean response time from 5155.1 to 299.1 ms. Highest throughput: resource_profile_r2_c500m-1000m_m128Mi-256Mi; most requests per allocated CPU core: resource_profile_r2_c500m-1000m_m128Mi-256Mi (33.4 req/s per core).",
+      "action": "A larger CPU limit clearly helps: this workload is CPU-bound per pod.",
+      "evidence": {
+        "profiles": [
+          "resource_profile_r2_c100m-250m_m64Mi-256Mi",
+          "resource_profile_r2_c250m-500m_m64Mi-256Mi",
+          "resource_profile_r2_c500m-1000m_m128Mi-256Mi"
+        ],
+        "rps": [
+          3.9,
+          21.5,
+          66.9
+        ]
+      }
+    },
+    {
+      "id": "REP-01",
+      "category": "replicas",
+      "severity": "medium",
+      "basis": "MEASURED",
+      "title": "Run 5 replica(s) for this workload",
+      "detail": "5 replicas delivered 62.2 req/s, which is 100.0% of the best measured throughput (62.2 req/s at 5 replicas), with mean response time 321.8 ms. It is the smallest tested count that reaches 90% of peak throughput; p95 871.0 ms is still above the 500 ms target, so more replicas or more CPU per pod would be needed to meet it; no failed requests. Throughput was still rising at 5 replicas (the largest count tested), so the true optimum may be higher.",
+      "action": "kubectl -n kro scale deployment/kro-app --replicas=5",
+      "evidence": {
+        "replicas_tested": [
+          1,
+          2,
+          3,
+          5
+        ],
+        "rps": [
+          13.3,
+          25.8,
+          40.8,
+          62.2
+        ],
+        "chosen": 5
+      }
+    },
+    {
+      "id": "MEM-03-128-256",
+      "category": "memory",
+      "severity": "low",
+      "basis": "MEASURED",
+      "title": "Memory limit much larger than usage",
+      "detail": "Peak memory 39.1 Mi is only 15.3% of the 256 Mi limit for this workload.",
+      "action": "Review the allocation; a limit of about 64 Mi would still leave 50% headroom over the measured peak. Keep extra room if other endpoints (e.g. /work?type=memory) allocate more.",
+      "evidence": {
+        "mem_request_mi": 128.0,
+        "mem_limit_mi": 256.0,
+        "peak_mi": 39.1,
+        "pct_of_limit": 15.3,
+        "pct_of_request": 30.6,
+        "suggested_request_mi": 48.0,
+        "suggested_limit_mi": 64.0
+      }
+    },
+    {
+      "id": "MEM-03-64-256",
+      "category": "memory",
+      "severity": "low",
+      "basis": "MEASURED",
+      "title": "Memory limit much larger than usage",
+      "detail": "Peak memory 39.4 Mi is only 15.4% of the 256 Mi limit for this workload.",
+      "action": "Review the allocation; a limit of about 64 Mi would still leave 50% headroom over the measured peak. Keep extra room if other endpoints (e.g. /work?type=memory) allocate more.",
+      "evidence": {
+        "mem_request_mi": 64.0,
+        "mem_limit_mi": 256.0,
+        "peak_mi": 39.4,
+        "pct_of_limit": 15.4,
+        "pct_of_request": 61.5,
+        "suggested_request_mi": 48.0,
+        "suggested_limit_mi": 64.0
+      }
+    },
+    {
+      "id": "QOS-01",
+      "category": "qos",
+      "severity": "info",
+      "basis": "MEASURED",
+      "title": "QoS classes observed in the cluster",
+      "detail": "Kubernetes assigned: qos-besteffort -> BestEffort; qos-burstable -> Burstable; qos-guaranteed -> Guaranteed; qos-memlimit -> Burstable.",
+      "action": "Use the Guaranteed pattern for the production deployment if predictable latency matters.",
+      "evidence": {
+        "qos": [
+          {
+            "deployment": "qos-besteffort",
+            "qos_class": "BestEffort",
+            "cpu_request": NaN,
+            "cpu_limit": NaN,
+            "mem_request": NaN,
+            "mem_limit": NaN
+          },
+          {
+            "deployment": "qos-burstable",
+            "qos_class": "Burstable",
+            "cpu_request": "100m",
+            "cpu_limit": "500m",
+            "mem_request": "64Mi",
+            "mem_limit": "256Mi"
+          },
+          {
+            "deployment": "qos-guaranteed",
+            "qos_class": "Guaranteed",
+            "cpu_request": "250m",
+            "cpu_limit": "250m",
+            "mem_request": "128Mi",
+            "mem_limit": "128Mi"
+          },
+          {
+            "deployment": "qos-memlimit",
+            "qos_class": "Burstable",
+            "cpu_request": "100m",
+            "cpu_limit": "250m",
+            "mem_request": "96Mi",
+            "mem_limit": "96Mi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "REP-03",
+      "category": "replicas",
+      "severity": "info",
+      "basis": "MEASURED",
+      "title": "Workload scales horizontally",
+      "detail": "At 5 replicas throughput was 4.67x the 1-replica baseline (scaling efficiency 93.4%).",
+      "action": "Horizontal scaling (more replicas / HPA) is an effective lever for this workload.",
+      "evidence": {
+        "speedup": 4.67,
+        "efficiency_pct": 93.4
+      }
+    },
+    {
+      "id": "GEN-01",
+      "category": "replicas",
+      "severity": "info",
+      "basis": "GENERAL",
+      "title": "Automate replica count with an HPA",
+      "detail": "A HorizontalPodAutoscaler adds/removes replicas from observed CPU utilisation, so you do not need to hand-pick a fixed replica count.",
+      "action": "kubectl -n kro autoscale deployment kro-app --cpu-percent=70 --min=<recommended> --max=<node capacity>",
+      "evidence": {}
+    },
+    {
+      "id": "GEN-02",
+      "category": "cpu",
+      "severity": "info",
+      "basis": "GENERAL",
+      "title": "Base requests on measured usage, re-measure regularly",
+      "detail": "Requests should track real (p90-p95) usage plus headroom; usage changes with every release.",
+      "action": "Repeat these load tests after significant code changes.",
+      "evidence": {}
+    },
+    {
+      "id": "GEN-03",
+      "category": "qos",
+      "severity": "info",
+      "basis": "GENERAL",
+      "title": "Avoid BestEffort pods for real services",
+      "detail": "BestEffort pods have no reservation and are evicted first under node pressure. Use Guaranteed (requests == limits) for latency-critical services and Burstable for the rest.",
+      "action": "Always set at least requests for cpu and memory.",
+      "evidence": {}
+    },
+    {
+      "id": "GEN-04",
+      "category": "bottleneck",
+      "severity": "info",
+      "basis": "GENERAL",
+      "title": "Single-node test environment",
+      "detail": "All replicas share one Minikube node, and the load generator runs on the same machine, so results show relative trends; absolute numbers will differ on a multi-node cluster.",
+      "action": "Validate final settings on the target cluster before production.",
+      "evidence": {}
+    }
+  ]
+}

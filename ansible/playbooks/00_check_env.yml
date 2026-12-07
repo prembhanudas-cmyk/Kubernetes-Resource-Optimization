@@ -1,0 +1,55 @@
+# Playbook 0 - verify the workstation has every tool the project needs.
+# Read-only: never changes anything (changed=0 on every run).
+- name: Check development environment
+  hosts: k8s_controller
+  gather_facts: true
+  tasks:
+    - name: Look up each required command
+      ansible.builtin.command: "which {{ item }}"
+      loop: "{{ required_commands }}"
+      register: which_out
+      changed_when: false
+      failed_when: false
+
+    - name: Fail if any tool is missing
+      ansible.builtin.assert:
+        that: missing | length == 0
+        fail_msg: "Missing tools: {{ missing | join(', ') }} - see README Prerequisites"
+        success_msg: "All required tools found"
+      vars:
+        missing: "{{ which_out.results | selectattr('rc', 'ne', 0) | map(attribute='item') | list }}"
+
+    - name: Docker daemon is reachable
+      ansible.builtin.command: docker info --format '{{ "{{" }}.ServerVersion{{ "}}" }}'
+      register: docker_info
+      changed_when: false
+
+    - name: Python tool packages are importable
+      ansible.builtin.command: python3 -c "import pandas, matplotlib, docx, yaml"
+      changed_when: false
+
+    - name: Collect versions
+      ansible.builtin.shell: |
+        set -o pipefail
+        echo "docker   $(docker --version)"
+        echo "minikube $(minikube version --short)"
+        echo "kubectl  $(kubectl version --client 2>/dev/null | head -1)"
+        echo "ab       $(ab -V | head -1)"
+        echo "python   $(python3 --version)"
+      args:
+        executable: /bin/bash
+      register: versions
+      changed_when: false
+
+    - name: Show environment summary
+      ansible.builtin.debug:
+        msg:
+          - "Host: {{ ansible_distribution }} {{ ansible_distribution_version }} ({{ ansible_architecture }})"
+          - "CPUs: {{ ansible_processor_vcpus }}  RAM: {{ ansible_memtotal_mb }} MB"
+          - "Docker server: {{ docker_info.stdout }}"
+          - "{{ versions.stdout_lines }}"
+
+    - name: Warn if the laptop is smaller than the Minikube request
+      ansible.builtin.debug:
+        msg: "WARNING: minikube_cpus={{ minikube_cpus }} / minikube_memory_mb={{ minikube_memory_mb }} exceed this host; lower them in group_vars/all.yml"
+      when: ansible_processor_vcpus < minikube_cpus or ansible_memtotal_mb < (minikube_memory_mb + 1024)

@@ -1,0 +1,55 @@
+# TC19 - Verification playbook
+# expected: playbook completes with failed=0
+# started: 2026-11-30T00:09:15+05:30
+
+PLAY [Verify deployment] *******************************************************
+
+TASK [Get minikube IP] *********************************************************
+ok: [localhost]
+
+TASK [Desired vs ready replicas] ***********************************************
+ok: [localhost]
+
+TASK [Pods with QoS class and restarts] ****************************************
+ok: [localhost]
+
+TASK [Application endpoints respond] *******************************************
+ok: [localhost] => (item={'path': '/', 'code': 200})
+ok: [localhost] => (item={'path': '/health', 'code': 200})
+ok: [localhost] => (item={'path': '/ready', 'code': 200})
+ok: [localhost] => (item={'path': '/work?type=cpu&iterations=1000', 'code': 200})
+ok: [localhost] => (item={'path': '/work?type=cpu&iterations=0', 'code': 400})
+ok: [localhost] => (item={'path': '/metrics', 'code': 200})
+
+TASK [Metrics Server returns pod metrics] **************************************
+ok: [localhost]
+
+TASK [Prometheus scrape targets are healthy] ***********************************
+ok: [localhost]
+
+TASK [Grafana is healthy and the dashboard is provisioned] *********************
+ok: [localhost]
+
+TASK [Summary] *****************************************************************
+ok: [localhost] => {
+    "msg": [
+        "Replicas desired,ready: 2,2",
+        [
+            "POD                        STATUS    QOS         RESTARTS",
+            "kro-app-594dcc88fd-gqtrn   Running   Burstable   0",
+            "kro-app-594dcc88fd-jr4jp   Running   Burstable   0"
+        ],
+        [
+            "NAME                       CPU(cores)   MEMORY(bytes)   ",
+            "kro-app-594dcc88fd-gqtrn   127m         38Mi            ",
+            "kro-app-594dcc88fd-jr4jp   3m           38Mi            "
+        ],
+        "App http://192.168.49.2:30080 | Prometheus http://192.168.49.2:30090 | Grafana http://192.168.49.2:30300"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+localhost                  : ok=8    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+verify playbook: localhost : ok=8 changed=0 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0 
+# status: PASS

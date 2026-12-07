@@ -1,0 +1,10 @@
+# TC14 - Grafana dashboard and datasource
+# expected: dashboard provisioned, datasource OK
+# started: 2026-11-30T00:09:02+05:30
+{
+  "database": "ok",
+  "version": "11.2.0",
+  "commit": "2a88694fd3ced0335bf3726cc5d0adc2d1858855"
+}
+dashboard: Kubernetes Resource Optimization - Overview - 20 panels; prometheus datasource health: OK
+# status: PASS

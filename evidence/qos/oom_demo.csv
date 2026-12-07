@@ -1,0 +1,2 @@
+restarts_before,restarts_after,last_termination_reason
+0,1,OOMKilled

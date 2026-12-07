@@ -1,0 +1,24 @@
+# Teardown - delete project namespaces and cluster roles (keeps minikube running).
+# Add -e stop_minikube=true to also stop the cluster.
+- name: Remove project resources
+  hosts: k8s_controller
+  gather_facts: false
+  vars:
+    stop_minikube: false
+  tasks:
+    - name: Delete namespaces
+      ansible.builtin.command: kubectl delete namespace {{ item }} --ignore-not-found --wait=true
+      loop: ["{{ app_namespace }}", "{{ monitoring_namespace }}", qos-demo]
+      register: del_ns
+      changed_when: del_ns.stdout is search('deleted')
+
+    - name: Delete cluster-scoped RBAC
+      ansible.builtin.command: >
+        kubectl delete clusterrole,clusterrolebinding kro-prometheus kro-kube-state-metrics --ignore-not-found
+      register: del_rbac
+      changed_when: del_rbac.stdout is search('deleted')
+
+    - name: Stop minikube
+      ansible.builtin.command: minikube stop
+      when: stop_minikube | bool
+      changed_when: true

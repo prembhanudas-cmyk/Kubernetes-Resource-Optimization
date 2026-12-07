@@ -1,0 +1,36 @@
+# Playbook 3 - deploy the application manifests and wait until ready.
+# `kubectl apply` is declarative, so re-running reports "unchanged" and
+# Ansible reports changed=0.
+- name: Deploy application to Kubernetes
+  hosts: k8s_controller
+  gather_facts: false
+  tasks:
+    - name: Server-side dry run (validates manifests against the API server)
+      ansible.builtin.command: kubectl apply --dry-run=server -f {{ project_root }}/k8s/app/
+      changed_when: false
+      register: dryrun
+      # the namespace may not exist yet on the very first run
+      failed_when: dryrun.rc != 0 and 'namespaces "' ~ app_namespace ~ '" not found' not in dryrun.stderr
+
+    - name: Apply application manifests
+      ansible.builtin.command: kubectl apply -f {{ project_root }}/k8s/app/
+      register: apply
+      changed_when: apply.stdout is search('created|configured')
+
+    - name: Read current replica count
+      ansible.builtin.command: kubectl -n {{ app_namespace }} get deploy kro-app -o jsonpath={.spec.replicas}
+      register: cur_replicas
+      changed_when: false
+
+    - name: Scale to the requested replica count
+      ansible.builtin.command: kubectl -n {{ app_namespace }} scale deployment/kro-app --replicas={{ app_replicas }}
+      when: cur_replicas.stdout | int != app_replicas | int
+      changed_when: true
+
+    - name: Wait for rollout
+      ansible.builtin.command: kubectl -n {{ app_namespace }} rollout status deployment/kro-app --timeout=180s
+      changed_when: false
+
+    - name: Show apply result
+      ansible.builtin.debug:
+        var: apply.stdout_lines

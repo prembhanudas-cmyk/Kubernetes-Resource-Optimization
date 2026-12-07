@@ -1,0 +1,8 @@
+experiment,config_id,replicas,cpu_request_m,cpu_limit_m,mem_request_mi,mem_limit_mi,rps,time_per_request_ms,p95_ms,error_pct,cpu_used_m,cpu_peak_m,cpu_source,cpu_used_pct_of_request,cpu_peak_pct_of_limit,mem_peak_mi,mem_peak_pct_of_limit,node_cpu_used_pct,rps_per_core_limit
+replica_scaling,replica_scaling_r1_c100m-500m_m64Mi-256Mi,1,100.00,500.00,64.00,256.00,13.31,1502.17,2735,0.12,364.04,500.48,prometheus,364.04,100.10,39.18,15.30,9.10,26.62
+replica_scaling,replica_scaling_r2_c100m-500m_m64Mi-256Mi,2,100.00,500.00,64.00,256.00,25.81,774.84,1549,0.00,321.24,500.00,prometheus,321.24,100.00,39.35,15.37,16.06,25.81
+replica_scaling,replica_scaling_r3_c100m-500m_m64Mi-256Mi,3,100.00,500.00,64.00,256.00,40.77,490.60,1304,0.00,314.16,492.52,prometheus,314.16,98.50,39.36,15.38,23.56,27.18
+replica_scaling,replica_scaling_r5_c100m-500m_m64Mi-256Mi,5,100.00,500.00,64.00,256.00,62.16,321.75,871,0.00,299.20,468.95,prometheus,299.20,93.79,39.26,15.34,37.40,24.86
+resource_profile,resource_profile_r2_c100m-250m_m64Mi-256Mi,2,100.00,250.00,64.00,256.00,3.88,5155.12,9312,0.00,159.06,250.03,prometheus,159.06,100.01,39.10,15.27,7.95,7.76
+resource_profile,resource_profile_r2_c250m-500m_m64Mi-256Mi,2,250.00,500.00,64.00,256.00,21.47,931.54,2082,0.00,341.55,500.54,prometheus,136.62,100.11,39.32,15.36,17.08,21.47
+resource_profile,resource_profile_r2_c500m-1000m_m128Mi-256Mi,2,500.00,1000.00,128.00,256.00,66.86,299.12,557,0.00,688.79,991.89,prometheus,137.76,99.19,39.12,15.28,34.44,33.43

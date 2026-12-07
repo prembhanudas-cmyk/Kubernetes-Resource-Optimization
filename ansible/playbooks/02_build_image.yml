@@ -1,0 +1,57 @@
+# Playbook 2 - build the application image and load it into Minikube.
+# Idempotent: the image is labelled with a checksum of the source files and is
+# rebuilt only when the source changed (or with -e force_rebuild=true).
+- name: Build application image
+  hosts: k8s_controller
+  gather_facts: false
+  vars:
+    force_rebuild: false
+    src_files: [Dockerfile, requirements.txt, wsgi.py, gunicorn.conf.py]
+  tasks:
+    - name: Find application source files
+      ansible.builtin.find:
+        paths: "{{ project_root }}/app"
+        patterns: "*.py"
+      register: app_py
+
+    - name: Checksum each source file
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        checksum_algorithm: sha1
+      loop: "{{ (src_files | map('regex_replace', '^', project_root ~ '/') | list) + (app_py.files | map(attribute='path') | sort) }}"
+      register: sums
+
+    - name: Compute combined source hash
+      ansible.builtin.set_fact:
+        src_hash: "{{ sums.results | map(attribute='stat.checksum') | join('') | hash('sha1') }}"
+
+    - name: Read hash label of the existing host image (if any)
+      ansible.builtin.shell: |
+        docker image inspect {{ app_image }} --format '{{ "{{" }} index .Config.Labels "kro.src_hash" {{ "}}" }}' 2>/dev/null || true
+      args:
+        executable: /bin/bash
+      register: current_hash
+      changed_when: false
+
+    - name: Is the image already inside minikube?
+      ansible.builtin.shell: |
+        minikube image ls 2>/dev/null | grep -c "{{ app_image }}" || true
+      args:
+        executable: /bin/bash
+      register: in_minikube
+      changed_when: false
+
+    - name: Build image with host Docker (source changed or forced)
+      ansible.builtin.command: docker build --label kro.src_hash={{ src_hash }} -t {{ app_image }} {{ project_root }}
+      when: force_rebuild | bool or current_hash.stdout | trim != src_hash
+      register: built
+      changed_when: true
+
+    - name: Load image into minikube (works with containerd and docker runtimes)
+      ansible.builtin.command: minikube image load --overwrite=true {{ app_image }}
+      when: built is changed or in_minikube.stdout | trim | int == 0
+      changed_when: true
+
+    - name: Report image status
+      ansible.builtin.debug:
+        msg: "{{ app_image }} source hash {{ src_hash }} ({{ 'rebuilt and loaded' if built is changed else 'up to date, not rebuilt' }})"

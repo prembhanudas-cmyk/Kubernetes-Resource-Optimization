@@ -1,0 +1,10 @@
+# TC15 - QoS classes assigned as designed
+# expected: Guaranteed / Burstable / BestEffort
+# started: 2026-11-30T00:09:02+05:30
+deployment,qos_class,cpu_request,cpu_limit,mem_request,mem_limit
+qos-besteffort,BestEffort,,,,
+qos-burstable,Burstable,100m,500m,64Mi,256Mi
+qos-guaranteed,Guaranteed,250m,250m,128Mi,128Mi
+qos-memlimit,Burstable,100m,250m,96Mi,96Mi
+observed: qos-besteffort=BestEffort qos-burstable=Burstable qos-guaranteed=Guaranteed qos-memlimit=Burstable 
+# status: PASS

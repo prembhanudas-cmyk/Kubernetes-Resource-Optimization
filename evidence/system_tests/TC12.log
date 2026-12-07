@@ -1,0 +1,27 @@
+# TC12 - Prometheus scrape targets
+# expected: all 4 jobs have healthy targets
+# started: 2026-11-30T00:09:02+05:30
+JOB                    HEALTH   TARGET                                        LAST ERROR
+kro-app-pods           up       http://10.244.0.26:8080/metrics               
+kro-app-pods           up       http://10.244.0.11:8080/metrics               
+kro-app-pods           up       http://10.244.0.13:8080/metrics               
+kro-app-pods           up       http://10.244.0.12:8080/metrics               
+kro-app-pods           down     http://10.244.0.27:8080/metrics               Get "http://10.244.0.27:8080/metrics": dial tcp 10.244.0.27:
+kube-state-metrics     up       http://kube-state-metrics.monitoring.svc:8080 
+kubernetes-cadvisor    up       https://kubernetes.default.svc:443/api/v1/nod 
+prometheus             up       http://localhost:9090/metrics                 
+
+Sample queries (live values):
+  count(up{job="kro-app-pods"} == 1)
+    -> ['4']
+  sum(rate(container_cpu_usage_seconds_total{namespace="kro",container="app"}[1m]))
+    -> ['0.004228425331483547']
+  sum(container_memory_working_set_bytes{namespace="kro",container="app"})
+    -> ['247803904']
+  kube_deployment_status_replicas_available{namespace="kro"}
+    -> ['2']
+  sum(http_requests_total{namespace="kro"})
+    -> ['90']
+
+PASS: all required jobs have healthy targets
+# status: PASS

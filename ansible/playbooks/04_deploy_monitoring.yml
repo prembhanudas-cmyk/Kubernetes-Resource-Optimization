@@ -1,0 +1,57 @@
+# Playbook 4 - Prometheus, kube-state-metrics and Grafana.
+- name: Deploy monitoring stack
+  hosts: k8s_controller
+  gather_facts: false
+  tasks:
+    - name: Apply Prometheus and kube-state-metrics
+      ansible.builtin.command: kubectl apply -f {{ project_root }}/monitoring/{{ item }}
+      loop:
+        - prometheus/prometheus.yaml
+        - kube-state-metrics/kube-state-metrics.yaml
+      register: apply_mon
+      changed_when: apply_mon.stdout is search('created|configured')
+
+    - name: Check for Grafana admin secret
+      ansible.builtin.command: kubectl -n {{ monitoring_namespace }} get secret grafana-admin
+      register: gsecret
+      changed_when: false
+      failed_when: false
+
+    - name: Create Grafana admin secret with a random password (first run only)
+      ansible.builtin.command: >
+        kubectl -n {{ monitoring_namespace }} create secret generic grafana-admin
+        --from-literal=admin-user=admin
+        --from-literal=admin-password={{ lookup('ansible.builtin.password', '/dev/null', length=20, chars=['ascii_letters', 'digits']) }}
+      when: gsecret.rc != 0
+      changed_when: true
+      no_log: true          # keep the password out of Ansible output
+
+    - name: Regenerate dashboard JSON from build_dashboard.py
+      ansible.builtin.command: python3 {{ project_root }}/monitoring/grafana/build_dashboard.py
+      changed_when: false
+
+    - name: Apply dashboard ConfigMap
+      ansible.builtin.shell: |
+        set -o pipefail
+        kubectl -n {{ monitoring_namespace }} create configmap grafana-dashboards \
+          --from-file=kro-dashboard.json={{ project_root }}/monitoring/grafana/kro-dashboard.json \
+          --dry-run=client -o yaml | kubectl apply -f -
+      args:
+        executable: /bin/bash
+      register: dash
+      changed_when: dash.stdout is search('created|configured')
+
+    - name: Apply Grafana
+      ansible.builtin.command: kubectl apply -f {{ project_root }}/monitoring/grafana/grafana.yaml
+      register: apply_graf
+      changed_when: apply_graf.stdout is search('created|configured')
+
+    - name: Restart Grafana when its dashboard changed
+      ansible.builtin.command: kubectl -n {{ monitoring_namespace }} rollout restart deployment/grafana
+      when: dash is changed and apply_graf.stdout is not search('deployment.apps/grafana created')
+      changed_when: true
+
+    - name: Wait for monitoring deployments
+      ansible.builtin.command: kubectl -n {{ monitoring_namespace }} rollout status deployment/{{ item }} --timeout=300s
+      loop: [prometheus, kube-state-metrics, grafana]
+      changed_when: false

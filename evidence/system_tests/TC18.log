@@ -1,0 +1,25 @@
+# TC18 - Playbook syntax
+# expected: all playbooks pass --syntax-check
+# started: 2026-11-30T00:09:05+05:30
+
+playbook: playbooks/00_check_env.yml
+
+playbook: playbooks/01_cluster.yml
+
+playbook: playbooks/02_build_image.yml
+
+playbook: playbooks/03_deploy_app.yml
+
+playbook: playbooks/04_deploy_monitoring.yml
+
+playbook: playbooks/05_verify.yml
+
+playbook: playbooks/06_load_test.yml
+
+playbook: playbooks/07_optimize.yml
+
+playbook: playbooks/99_teardown.yml
+
+playbook: playbooks/site.yml
+all playbooks pass --syntax-check
+# status: PASS

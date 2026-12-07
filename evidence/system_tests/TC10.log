@@ -1,0 +1,11 @@
+# TC10 - Self-healing after pod deletion
+# expected: Deployment restores the replica count
+# started: 2026-11-30T00:08:56+05:30
+pod "kro-app-594dcc88fd-5ck5n" deleted from kro namespace
+Waiting for deployment "kro-app" rollout to finish: 1 of 2 updated replicas are available...
+deployment "kro-app" successfully rolled out
+NAME                       READY   STATUS    RESTARTS   AGE
+kro-app-594dcc88fd-gqtrn   1/1     Running   0          4s
+kro-app-594dcc88fd-jr4jp   1/1     Running   0          2m6s
+deleted kro-app-594dcc88fd-5ck5n; ready replicas back to 2/2 in 5s
+# status: PASS

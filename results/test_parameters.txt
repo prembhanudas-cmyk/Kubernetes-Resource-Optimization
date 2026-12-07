@@ -1,0 +1,15 @@
+run_id=20261129-235408
+date=2026-11-29T23:54:09+05:30
+ab_mode=host
+target=http://192.168.49.2:30080/work?type=cpu&iterations=20000
+concurrency=20
+duration_seconds=60
+warmup_requests=200
+settle_seconds=20
+sample_interval_seconds=5
+replicas_list=1 2 3 5
+base_resources=cpu 100m/500m memory 64Mi/256Mi
+profiles=100m:250m:64Mi:256Mi 250m:500m:64Mi:256Mi 500m:1000m:128Mi:256Mi (replicas=2)
+node_allocatable=cpu 4 memory 16255780Ki
+host=Linux 6.14.0-37-generic x86_64 cpus=4
+kubectl=Client Version: v1.37.2

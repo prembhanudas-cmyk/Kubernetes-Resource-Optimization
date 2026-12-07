@@ -1,0 +1,2 @@
+Every time you open a new terminal, 
+run: cd ~/DEVOPS_PBL && source .venv/bin/activate first.

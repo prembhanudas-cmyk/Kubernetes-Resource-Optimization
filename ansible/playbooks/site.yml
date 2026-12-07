@@ -1,0 +1,9 @@
+# Full pipeline: environment check -> cluster -> image -> app -> monitoring -> verify.
+# Load testing and optimisation are separate (long-running) steps:
+#   ansible-playbook playbooks/06_load_test.yml && ansible-playbook playbooks/07_optimize.yml
+- import_playbook: 00_check_env.yml
+- import_playbook: 01_cluster.yml
+- import_playbook: 02_build_image.yml
+- import_playbook: 03_deploy_app.yml
+- import_playbook: 04_deploy_monitoring.yml
+- import_playbook: 05_verify.yml

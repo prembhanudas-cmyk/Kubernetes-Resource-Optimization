@@ -1,0 +1,30 @@
+# Central variables for every playbook. Override on the command line, e.g.
+#   ansible-playbook playbooks/03_deploy_app.yml -e app_replicas=3
+project_root: "{{ playbook_dir }}/../.."
+
+app_namespace: kro
+monitoring_namespace: monitoring
+app_image: kro-app:1.0.0
+app_replicas: 2
+
+minikube_driver: docker
+minikube_cpus: 4
+minikube_memory_mb: 6144
+
+# Load-test parameters passed to load-testing/run_experiments.sh
+loadtest_duration: 60
+loadtest_concurrency: 20
+loadtest_replicas_list: "1 2 3 5"
+loadtest_work_path: "/work?type=cpu&iterations=20000"
+loadtest_skip_profiles: false
+
+optimizer_slo_p95_ms: 500
+
+required_commands:
+  - docker
+  - minikube
+  - kubectl
+  - ab
+  - python3
+  - curl
+  - git

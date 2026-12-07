@@ -1,0 +1,21 @@
+tc_id,component,description,expected,actual,status,evidence,timestamp
+TC01,"Environment","All prerequisite tools installed","every tool found, docker daemon reachable","all tools present",PASS,evidence/system_tests/TC01.log,2026-11-30T00:08:42+05:30
+TC02,"Application","Unit and component tests (pytest)","all tests pass","........................................................                 [100%]",PASS,evidence/system_tests/TC02.log,2026-11-30T00:08:47+05:30
+TC03,"Docker","Build image and run container","healthy container, endpoints OK, non-root","image built, container healthy, 8/8 endpoint checks, uid 10001",PASS,evidence/system_tests/TC03.log,2026-11-30T00:08:50+05:30
+TC04,"Kubernetes","Manifests validated by the API server","dry-run=server succeeds for all manifests","API server accepted all manifests (dry-run=server)",PASS,evidence/system_tests/TC04.log,2026-11-30T00:08:54+05:30
+TC05,"Kubernetes","Deployment rollout","ready replicas == desired replicas","desired=2 ready=2",PASS,evidence/system_tests/TC05.log,2026-11-30T00:08:54+05:30
+TC06,"Kubernetes","Pod health and QoS class","all pods Running, Ready, QoS Burstable","pods not Running+Ready+Burstable: 0",PASS,evidence/system_tests/TC06.log,2026-11-30T00:08:54+05:30
+TC07,"Kubernetes","Service endpoints","one endpoint per ready pod","service endpoints=2 replicas=2",PASS,evidence/system_tests/TC07.log,2026-11-30T00:08:54+05:30
+TC08,"Application","API endpoints through the NodePort Service","expected HTTP status for every endpoint","10/10 endpoint checks returned the expected status",PASS,evidence/system_tests/TC08.log,2026-11-30T00:08:55+05:30
+TC09,"Kubernetes","Service load-balances across replicas","requests answered by >=2 different pods","40 requests served by 2 different pods (replicas=2)",PASS,evidence/system_tests/TC09.log,2026-11-30T00:08:56+05:30
+TC10,"Kubernetes","Self-healing after pod deletion","Deployment restores the replica count","deleted kro-app-594dcc88fd-5ck5n; ready replicas back to 2/2 in 5s",PASS,evidence/system_tests/TC10.log,2026-11-30T00:09:01+05:30
+TC11,"Monitoring","Metrics Server","kubectl top returns CPU and memory","metrics-server returned CPU/memory for all app pods",PASS,evidence/system_tests/TC11.log,2026-11-30T00:09:02+05:30
+TC12,"Monitoring","Prometheus scrape targets","all 4 jobs have healthy targets","PASS: all required jobs have healthy targets",PASS,evidence/system_tests/TC12.log,2026-11-30T00:09:02+05:30
+TC13,"Monitoring","Prometheus stores app and container metrics","series exist for app and cAdvisor metrics","app metric series from 1 pods; cAdvisor CPU series for 7 containers",PASS,evidence/system_tests/TC13.log,2026-11-30T00:09:02+05:30
+TC14,"Monitoring","Grafana dashboard and datasource","dashboard provisioned, datasource OK","dashboard: Kubernetes Resource Optimization - Overview - 20 panels; prometheus datasource health: OK",PASS,evidence/system_tests/TC14.log,2026-11-30T00:09:02+05:30
+TC15,"QoS","QoS classes assigned as designed","Guaranteed / Burstable / BestEffort","observed: qos-besteffort=BestEffort qos-burstable=Burstable qos-guaranteed=Guaranteed qos-memlimit=Burstable ",PASS,evidence/system_tests/TC15.log,2026-11-30T00:09:02+05:30
+TC16,"Performance","Load tests for 1, 2, 3, 5 replicas recorded","a measured row for every replica count","replica configs measured: [1, 2, 3, 5]; total completed requests 8530; failed 22840095",PASS,evidence/system_tests/TC16.log,2026-11-30T00:09:03+05:30
+TC17,"Optimizer","Recommendation engine on measured data",">=1 MEASURED recommendation generated","engine produced 23 measured recommendations (reports/recommendations.json)",PASS,evidence/system_tests/TC17.log,2026-11-30T00:09:05+05:30
+TC18,"Ansible","Playbook syntax","all playbooks pass --syntax-check","all playbooks pass --syntax-check",PASS,evidence/system_tests/TC18.log,2026-11-30T00:09:15+05:30
+TC19,"Ansible","Verification playbook","playbook completes with failed=0","verify playbook: localhost : ok=8 changed=0 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0 ",PASS,evidence/system_tests/TC19.log,2026-11-30T00:09:22+05:30
+TC20,"Ansible","Idempotency of deploy playbook","second run reports changed=0","second run recap: localhost : ok=5 changed=0 unreachable=0 failed=0 skipped=1 rescued=0 ignored=0 ",PASS,evidence/system_tests/TC20.log,2026-11-30T00:09:29+05:30

@@ -1,0 +1,21 @@
+# Playbook 7 - generate optimisation recommendations from measured results.
+- name: Generate optimisation recommendations
+  hosts: k8s_controller
+  gather_facts: false
+  tasks:
+    - name: Measured results exist
+      ansible.builtin.stat:
+        path: "{{ project_root }}/results/experiments.csv"
+      register: results
+      failed_when: not results.stat.exists
+
+    - name: Run the optimisation engine
+      ansible.builtin.command: python3 -m optimizer.engine --slo-p95-ms {{ optimizer_slo_p95_ms }}
+      args:
+        chdir: "{{ project_root }}"
+      register: opt
+      changed_when: true
+
+    - name: Recommendations
+      ansible.builtin.debug:
+        var: opt.stdout_lines

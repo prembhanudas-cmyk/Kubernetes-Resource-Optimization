@@ -1,0 +1,115 @@
+# 2026-11-29T23:34:48+05:30
+$ kubectl apply -f monitoring/prometheus/prometheus.yaml
+namespace/monitoring created
+serviceaccount/prometheus created
+clusterrole.rbac.authorization.k8s.io/kro-prometheus created
+clusterrolebinding.rbac.authorization.k8s.io/kro-prometheus created
+configmap/prometheus-config created
+deployment.apps/prometheus created
+service/prometheus created
+# exit=0
+
+# 2026-11-29T23:34:49+05:30
+$ kubectl apply -f monitoring/kube-state-metrics/kube-state-metrics.yaml
+serviceaccount/kube-state-metrics created
+clusterrole.rbac.authorization.k8s.io/kro-kube-state-metrics created
+clusterrolebinding.rbac.authorization.k8s.io/kro-kube-state-metrics created
+deployment.apps/kube-state-metrics created
+service/kube-state-metrics created
+# exit=0
+
+# 2026-11-29T23:34:50+05:30
+$ kubectl apply -f monitoring/grafana/grafana.yaml
+configmap/grafana-datasources created
+configmap/grafana-dashboard-provider created
+deployment.apps/grafana created
+service/grafana created
+# exit=0
+
+# 2026-11-29T23:34:50+05:30
+$ kubectl -n monitoring rollout status deployment/prometheus --timeout=300s
+Waiting for deployment "prometheus" rollout to finish: 0 of 1 updated replicas are available...
+error: timed out waiting for the condition
+# exit=1
+
+# 2026-11-29T23:43:25+05:30
+$ kubectl apply -f monitoring/prometheus/prometheus.yaml
+namespace/monitoring unchanged
+serviceaccount/prometheus unchanged
+clusterrole.rbac.authorization.k8s.io/kro-prometheus unchanged
+clusterrolebinding.rbac.authorization.k8s.io/kro-prometheus unchanged
+configmap/prometheus-config unchanged
+deployment.apps/prometheus unchanged
+service/prometheus unchanged
+# exit=0
+
+# 2026-11-29T23:43:26+05:30
+$ kubectl apply -f monitoring/kube-state-metrics/kube-state-metrics.yaml
+serviceaccount/kube-state-metrics unchanged
+clusterrole.rbac.authorization.k8s.io/kro-kube-state-metrics unchanged
+clusterrolebinding.rbac.authorization.k8s.io/kro-kube-state-metrics unchanged
+deployment.apps/kube-state-metrics unchanged
+service/kube-state-metrics unchanged
+# exit=0
+
+# 2026-11-29T23:43:27+05:30
+$ kubectl apply -f monitoring/grafana/grafana.yaml
+configmap/grafana-datasources unchanged
+configmap/grafana-dashboard-provider unchanged
+deployment.apps/grafana unchanged
+service/grafana unchanged
+# exit=0
+
+# 2026-11-29T23:43:27+05:30
+$ kubectl -n monitoring rollout status deployment/prometheus --timeout=300s
+deployment "prometheus" successfully rolled out
+# exit=0
+
+# 2026-11-29T23:43:28+05:30
+$ kubectl -n monitoring rollout status deployment/kube-state-metrics --timeout=300s
+deployment "kube-state-metrics" successfully rolled out
+# exit=0
+
+# 2026-11-29T23:43:28+05:30
+$ kubectl -n monitoring rollout status deployment/grafana --timeout=300s
+Waiting for deployment "grafana" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "grafana" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "grafana" rollout to finish: 1 old replicas are pending termination...
+deployment "grafana" successfully rolled out
+# exit=0
+
+# 2026-11-29T23:48:12+05:30
+$ kubectl -n monitoring get pods,svc -o wide
+NAME                                      READY   STATUS        RESTARTS   AGE     IP            NODE       NOMINATED NODE   READINESS GATES
+pod/grafana-5964747766-l4xxg              1/1     Terminating   0          13m     10.244.0.9    minikube   <none>           <none>
+pod/grafana-85ff56448b-wc7vm              1/1     Terminating   0          13m     10.244.0.8    minikube   <none>           <none>
+pod/grafana-9b8995cf4-5wlpv               1/1     Running       0          4m45s   10.244.0.10   minikube   <none>           <none>
+pod/kube-state-metrics-68bccf9798-njk26   1/1     Running       0          13m     10.244.0.7    minikube   <none>           <none>
+pod/prometheus-7d9cb5df7b-l246l           1/1     Running       0          13m     10.244.0.6    minikube   <none>           <none>
+
+NAME                         TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)          AGE   SELECTOR
+service/grafana              NodePort    10.96.177.145   <none>        3000:30300/TCP   13m   app=grafana
+service/kube-state-metrics   ClusterIP   10.97.187.212   <none>        8080/TCP         13m   app=kube-state-metrics
+service/prometheus           NodePort    10.109.112.17   <none>        9090:30090/TCP   13m   app=prometheus
+# exit=0
+
+JOB                    HEALTH   TARGET                                        LAST ERROR
+kro-app-pods           up       http://10.244.0.4:8080/metrics                
+kro-app-pods           up       http://10.244.0.5:8080/metrics                
+kube-state-metrics     up       http://kube-state-metrics.monitoring.svc:8080 
+kubernetes-cadvisor    up       https://kubernetes.default.svc:443/api/v1/nod 
+prometheus             up       http://localhost:9090/metrics                 
+
+Sample queries (live values):
+  count(up{job="kro-app-pods"} == 1)
+    -> ['2']
+  sum(rate(container_cpu_usage_seconds_total{namespace="kro",container="app"}[1m]))
+    -> ['0.005467826927980202']
+  sum(container_memory_working_set_bytes{namespace="kro",container="app"})
+    -> ['81367040']
+  kube_deployment_status_replicas_available{namespace="kro"}
+    -> ['2']
+  sum(http_requests_total{namespace="kro"})
+    -> ['718']
+
+PASS: all required jobs have healthy targets

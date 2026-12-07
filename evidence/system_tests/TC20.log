@@ -1,0 +1,36 @@
+# TC20 - Idempotency of deploy playbook
+# expected: second run reports changed=0
+# started: 2026-11-30T00:09:22+05:30
+
+PLAY [Deploy application to Kubernetes] ****************************************
+
+TASK [Server-side dry run (validates manifests against the API server)] ********
+ok: [localhost]
+
+TASK [Apply application manifests] *********************************************
+ok: [localhost]
+
+TASK [Read current replica count] **********************************************
+ok: [localhost]
+
+TASK [Scale to the requested replica count] ************************************
+skipping: [localhost]
+
+TASK [Wait for rollout] ********************************************************
+ok: [localhost]
+
+TASK [Show apply result] *******************************************************
+ok: [localhost] => {
+    "apply.stdout_lines": [
+        "namespace/kro unchanged",
+        "configmap/kro-app-config unchanged",
+        "deployment.apps/kro-app unchanged",
+        "service/kro-app unchanged"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+localhost                  : ok=5    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+
+second run recap: localhost : ok=5 changed=0 unreachable=0 failed=0 skipped=1 rescued=0 ignored=0 
+# status: PASS

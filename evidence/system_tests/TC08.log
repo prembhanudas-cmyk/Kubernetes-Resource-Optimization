@@ -1,0 +1,17 @@
+# TC08 - API endpoints through the NodePort Service
+# expected: expected HTTP status for every endpoint
+# started: 2026-11-30T00:08:54+05:30
+/ -> 200 (want 200) {"endpoints":{"/":"service information","/health":"liveness check","/metrics":"Prometheus metrics","/ready":"readiness check","/work?type=cpu&iteratio
+/health -> 200 (want 200) {"status":"ok"}
+/ready -> 200 (want 200) {"pod":"kro-app-594dcc88fd-5ck5n","status":"ready"}
+/work?type=cpu&iterations=5000 -> 200 (want 200) {"duration_ms":5.077,"iterations":5000,"pod":"kro-app-594dcc88fd-5ck5n","result":"47a036d10664cc0a","type":"cpu"}
+/work?type=memory&size_mb=10 -> 200 (want 200) {"allocated_mb":10,"checksum":10,"duration_ms":60.319,"held_ms":50,"pod":"kro-app-594dcc88fd-jr4jp","type":"memory"}
+/work?type=sleep&ms=20 -> 200 (want 200) {"duration_ms":20.132,"pod":"kro-app-594dcc88fd-jr4jp","slept_ms":20,"type":"sleep"}
+/work?type=cpu&iterations=abc -> 400 (want 400) {"error":"bad_request","message":"'iterations' must be an integer, got 'abc'"}
+/work?type=xyz -> 400 (want 400) {"error":"bad_request","message":"'type' must be one of cpu, memory, sleep, got 'xyz'"}
+/nope -> 404 (want 404) {"error":"not_found","message":"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try agai
+/metrics -> 200 (want 200) # HELP http_requests_total Total HTTP requests handled.
+# TYPE http_requests_total counter
+http_requests_total{method="GET",endpoint="/health",status=
+10/10 endpoint checks returned the expected status
+# status: PASS

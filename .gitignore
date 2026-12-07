@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+.env
+*.retry
+# generated at run time on your machine (kept out of git by default; remove a
+# line below if you want to commit your real results as evidence)
+evidence/*.log
+evidence/tmp/
+~$*.docx

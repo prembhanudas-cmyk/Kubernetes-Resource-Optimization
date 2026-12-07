@@ -1,0 +1,8 @@
+# TC06 - Pod health and QoS class
+# expected: all pods Running, Ready, QoS Burstable
+# started: 2026-11-30T00:08:54+05:30
+POD                        PHASE     READY   QOS         RESTARTS
+kro-app-594dcc88fd-5ck5n   Running   true    Burstable   0
+kro-app-594dcc88fd-jr4jp   Running   true    Burstable   0
+pods not Running+Ready+Burstable: 0
+# status: PASS

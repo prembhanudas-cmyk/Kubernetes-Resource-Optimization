@@ -1,0 +1,3 @@
+NAME                       READY   STATUS    RESTARTS   AGE    IP            NODE       NOMINATED NODE   READINESS GATES
+kro-app-6845d596b6-htmp9   1/1     Running   0          106s   10.244.0.22   minikube   <none>           <none>
+kro-app-6845d596b6-pzw8c   1/1     Running   0          111s   10.244.0.21   minikube   <none>           <none>

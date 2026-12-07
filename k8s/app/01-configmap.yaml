@@ -1,0 +1,16 @@
+# Non-secret runtime settings, injected into the container as env vars.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kro-app-config
+  namespace: kro
+  labels:
+    app: kro-app
+data:
+  APP_ENV: "minikube"
+  LOG_LEVEL: "INFO"
+  GUNICORN_THREADS: "4"
+  DEFAULT_CPU_ITERATIONS: "20000"
+  MAX_CPU_ITERATIONS: "2000000"
+  MAX_MEMORY_MB: "256"
+  MAX_SLEEP_MS: "5000"

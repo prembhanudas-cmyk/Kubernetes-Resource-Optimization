@@ -1,0 +1,5 @@
+replicas,rps,speedup,ideal_speedup,scaling_efficiency_pct,marginal_rps_gain_pct,time_per_request_ms,latency_change_pct_vs_base,p95_ms,error_pct,cpu_used_m,cpu_peak_m,cpu_peak_pct_of_limit,mem_peak_mi,total_cpu_used_m,node_cpu_used_pct
+1,13.31,1.00,1.00,100.00,,1502.17,0.00,2735,0.12,364.04,500.48,100.10,39.18,364.04,9.10
+2,25.81,1.94,2.00,96.96,93.91,774.84,-48.42,1549,0.00,321.24,500.00,100.00,39.35,642.48,16.06
+3,40.77,3.06,3.00,102.10,57.96,490.60,-67.34,1304,0.00,314.16,492.52,98.50,39.36,942.48,23.56
+5,62.16,4.67,5.00,93.40,52.47,321.75,-78.58,871,0.00,299.20,468.95,93.79,39.26,1496.00,37.40
